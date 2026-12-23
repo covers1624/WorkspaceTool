@@ -175,15 +175,13 @@ public interface NeoForgeFrameworkType extends ForgeLikeFramework {
         }
 
         var interfacesJar = env.projectCache().resolve("interfaces.jar");
-        InterfaceInjectionStubGenerator.generate(interfacesJar, ifaceInjections);
-        nfMain.compileDependencies().add(new Dependency.FileDependency(
-                interfacesJar,
-                FastStream.of(attachedSourceSets)
-                        .flatMap(e -> e.sourcePaths().values())
-                        .flatMap(e -> e)
-                        .toList(),
-                true
-        ));
+        var interfacesSrcJar = env.projectCache().resolve("interfaces-sources.jar");
+        try (var generator = new InterfaceInjectionStubGenerator(interfacesJar, interfacesSrcJar)) {
+            generator.generate(ifaceInjections);
+        } catch (IOException ex) {
+            throw new RuntimeException("Failed to generate stubs.", ex);
+        }
+        nfMain.compileDependencies().add(new Dependency.FileDependency(interfacesJar, List.of(interfacesSrcJar), true));
 
         var moduleClasspath = buildModuleClasspath(nfModule, nfSubModule, moduleProcessor);
         if (moduleClasspath != null) {

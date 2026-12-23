@@ -120,9 +120,7 @@
         </CLASSES>
         <JAVADOC />
         <SOURCES>
-          <root url="file://$PROJECT_DIR$/CodeChicken/CodeChickenLib/src/main/java" />
-          <root url="file://$PROJECT_DIR$/CodeChicken/CodeChickenLib/src/main/resources" />
-          <root url="file://$PROJECT_DIR$/CodeChicken/CodeChickenLib/src/main/generated" />
+          <root url="jar://$PROJECT_DIR$/.wstool/interfaces-sources.jar!/" />
         </SOURCES>
       </library>
     </orderEntry>
