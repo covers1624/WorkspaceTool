@@ -120,6 +120,7 @@ public class JSTExecutor {
         }
 
         LOGGER.info("Running JST for {} iface injections and {} at's.", ifaceInjections.size(), accessTransformers.size());
+        LOGGER.info(" JST Command line: {}", args);
 
         try {
             var proc = new ProcessBuilder(args)
