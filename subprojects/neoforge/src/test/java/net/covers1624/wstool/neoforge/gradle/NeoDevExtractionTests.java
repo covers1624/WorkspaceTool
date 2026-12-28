@@ -74,8 +74,13 @@ public class NeoDevExtractionTests extends GradleTestBase {
                         .onlyOrDefault()
                 )
                 .isNotNull()
-                .extracting(e -> e.children.size())
-                .isEqualTo(2);
+                .satisfies(e -> {
+                    var classifiers = FastStream.of(e.children)
+                            .map(c -> c.mavenNotation.classifier)
+                            .toList();
+                    assertThat(classifiers).containsOnlyOnce((String) null);
+                    assertThat(classifiers).anyMatch(c -> c != null && c.startsWith("natives-"));
+                });
     }
 
     @Test
