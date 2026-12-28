@@ -1,12 +1,18 @@
 package net.covers1624.wstool.test;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 
 import java.io.IOException;
 
 /**
  * Created by covers1624 on 5/22/25.
  */
+// These golden tests output platform specific paths and libraries
+// it's impractical at the moment to generalize their outputs for all platforms
+// or store golden outputs for their respective platforms.
+@EnabledOnOs (OS.LINUX)
 public class TestNeoForge extends TestBase {
 
     @Test
