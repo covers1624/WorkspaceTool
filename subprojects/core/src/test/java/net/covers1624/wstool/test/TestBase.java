@@ -18,9 +18,9 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.HashSet;
 import java.util.Set;
-import java.util.function.Consumer;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -106,26 +106,28 @@ public abstract class TestBase {
                 if (fName.endsWith(".iml") || fName.endsWith(".xml")) {
                     String str = Files.readString(newFile, StandardCharsets.UTF_8);
                     str = str.replaceAll(projectDir.toString(), "\\$PROJECT_DIR\\$");
+                    str = str.replace("\r\n", "\n");
                     Files.writeString(newFile, str, StandardCharsets.UTF_8);
                 }
             }
 
+            Set<Path> oldFiles = walkRelative(outputDir);
+            Set<Path> addedFiles = Sets.difference(newFiles, oldFiles);
+            Set<Path> removedFiles = Sets.difference(oldFiles, newFiles);
+            Set<Path> modifiedFiles = Sets.intersection(newFiles, oldFiles);
+
             if (!IS_UPDATE) {
                 try (AutoCloseableSoftAssertions softly = new AutoCloseableSoftAssertions()) {
-                    Set<Path> oldFiles = walkRelative(outputDir);
-                    Set<Path> added = Sets.difference(newFiles, oldFiles);
-                    Set<Path> removed = Sets.difference(oldFiles, newFiles);
-                    Set<Path> common = Sets.intersection(newFiles, oldFiles);
 
-                    softly.assertThat(added)
-                            .withFailMessage("Files were added to the workspace. %s", added)
+                    softly.assertThat(addedFiles)
+                            .withFailMessage("Files were added to the workspace. %s", addedFiles)
                             .isEmpty();
 
-                    softly.assertThat(removed)
-                            .withFailMessage("Files were removed from the workspace. %s", removed)
+                    softly.assertThat(removedFiles)
+                            .withFailMessage("Files were removed from the workspace. %s", removedFiles)
                             .isEmpty();
 
-                    for (Path path : common) {
+                    for (Path path : modifiedFiles) {
                         if (ignoredFiles.contains(path.toString())) continue;
 
                         Path newFile = ideaDir.resolve(path);
@@ -135,10 +137,19 @@ public abstract class TestBase {
                     }
                 }
             } else {
-                if (Files.exists(outputDir)) {
-                    Files.walkFileTree(outputDir, new DeletingFileVisitor(outputDir));
+                for (var added : addedFiles) {
+                    Files.copy(ideaDir.resolve(added), outputDir.resolve(added));
                 }
-                Files.walkFileTree(ideaDir, new CopyingFileVisitor(ideaDir, outputDir));
+                for (var removed : removedFiles) {
+                    Files.delete(outputDir.resolve(removed));
+                }
+                for (var modifiedFile : modifiedFiles) {
+                    var from = ideaDir.resolve(modifiedFile);
+                    var to = outputDir.resolve(modifiedFile);
+                    if (Files.mismatch(from, to) != -1) {
+                        Files.copy(from, to, StandardCopyOption.REPLACE_EXISTING);
+                    }
+                }
             }
 
             try {
