@@ -17,10 +17,7 @@ dependencies {
 
     api libs.quack
 
-    api gradlelibs.tooling
-
-    testImplementation project(':gradle-test-api')
-    testRuntimeOnly project(":gradle-extract")
+    api libs.gradle.tooling
 }
 
 processResources {

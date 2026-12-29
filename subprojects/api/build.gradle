@@ -10,7 +10,7 @@ java {
 base.archivesName = 'api'
 
 dependencies {
-    api loggerLibs.log4j2.api
+    api libs.log4j2.api
 
     api project(":gradle-api")
 

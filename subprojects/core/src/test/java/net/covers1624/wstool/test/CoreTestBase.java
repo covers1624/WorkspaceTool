@@ -6,7 +6,6 @@ import net.covers1624.quack.util.SneakyUtils;
 import net.covers1624.wstool.WorkspaceTool;
 import net.covers1624.wstool.api.Environment;
 import net.covers1624.wstool.api.GitCommands;
-import net.covers1624.wstool.gradle.api.GradleEmitter;
 import net.covers1624.wstool.util.DeletingFileVisitor;
 import org.assertj.core.api.AutoCloseableSoftAssertions;
 import org.intellij.lang.annotations.Language;

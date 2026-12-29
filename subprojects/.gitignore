@@ -7,7 +7,6 @@
 !gradle/
 !gradle-api/
 !gradle-extract/
-!gradle-test-api/
 !intellij/
 !mcforge/
 !mcforge-gradle-api/
@@ -17,5 +16,4 @@
 !neoforge/
 !neoforge-gradle-api/
 !neoforge-gradle-extract/
-!test-api/
 !wrapper/
