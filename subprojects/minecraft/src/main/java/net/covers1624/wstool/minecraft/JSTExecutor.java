@@ -2,6 +2,7 @@ package net.covers1624.wstool.minecraft;
 
 import net.covers1624.jdkutils.JavaInstall;
 import net.covers1624.jdkutils.JavaVersion;
+import net.covers1624.quack.collection.FastStream;
 import net.covers1624.quack.io.IOUtils;
 import net.covers1624.quack.maven.MavenNotation;
 import net.covers1624.quack.net.HttpEngineDownloadAction;
@@ -56,11 +57,22 @@ public class JSTExecutor {
     }
 
     public void applyJST(SourceSet classpath, List<Path> mcSources, List<Path> ifaceInjections, List<Path> accessTransformers, @Nullable String parchmentVersion, @Nullable SRGRemapper legacyRemapper) {
+        applyJST(
+                collectClasspath(classpath),
+                mcSources,
+                ifaceInjections,
+                accessTransformers,
+                parchmentVersion,
+                legacyRemapper
+        );
+    }
+
+    public void applyJST(Set<Path> classpath, List<Path> mcSources, List<Path> ifaceInjections, List<Path> accessTransformers, @Nullable String parchmentVersion, @Nullable SRGRemapper legacyRemapper) {
         if (ifaceInjections.isEmpty() && accessTransformers.isEmpty() && parchmentVersion == null) return;
 
         var jst = getJstBundle();
         var javaHome = provider.findOrProvisionJdk(JavaVersion.JAVA_21);
-        var librariesList = createLibrariesList(classpath, mcSources);
+        var librariesList = createLibrariesList(FastStream.of(classpath).filterNot(mcSources::contains));
 
         List<String> args = new ArrayList<>();
         args.add(JavaInstall.getJavaExecutable(javaHome, true).toAbsolutePath().toString());
@@ -181,10 +193,7 @@ public class JSTExecutor {
         return newAts;
     }
 
-    private static Path createLibrariesList(SourceSet sourceSet, List<Path> mcSources) {
-        var classpath = collectClasspath(sourceSet);
-        mcSources.forEach(classpath::remove);
-
+    private static Path createLibrariesList(Iterable<Path> classpath) {
         try {
             Path file = Files.createTempFile("jst-libs", "txt");
             file.toFile().deleteOnExit();
