@@ -35,3 +35,15 @@ jobs:
           distribution: 'temurin'
       - name: Check
         run: ./gradlew check -si
+      - name: Cleanup
+        if: always()
+        shell: bash
+        run: |
+          # Nuke folders containing game assets, these just bloat the cache.
+          rm -rf ~/.gradle/caches/neoformruntime/assets
+          rm -rf ~/.gradle/caches/minecraft/assets
+          rm -rf ~/.gradle/caches/forge_gradle/assets
+          rm -rf ~/.gradle/caches/fabric-loom/assets
+          # NeoGradle being very difficult here..
+          # Any cache with 'output' as a folder, is not worth keeping, it contains assets and copies of libraries gradle already has.
+          find ~/.gradle/caches/ng_execute -mindepth 1 -maxdepth 1 -type d -exec test -d '{}/output' \; -exec rm -rf {} + || true
