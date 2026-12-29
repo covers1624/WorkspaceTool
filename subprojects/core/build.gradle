@@ -24,6 +24,7 @@ dependencies {
     runtimeOnly project(':neoforge')
 
     testImplementation project(':gradle-test-api')
+    testImplementation project(':minecraft')
 }
 
 test {

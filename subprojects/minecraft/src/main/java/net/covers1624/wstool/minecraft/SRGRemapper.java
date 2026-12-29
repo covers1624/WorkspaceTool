@@ -14,6 +14,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.regex.Matcher;
@@ -30,10 +31,12 @@ public final class SRGRemapper {
 
     public static final Pattern SRG = Pattern.compile("\\b[mf]_\\d+_\\b");
 
-    private final Map<String, String> methods = new HashMap<>();
-    private final Map<String, String> fields = new HashMap<>();
+    private final Map<String, String> methods;
+    private final Map<String, String> fields;
 
-    private SRGRemapper() {
+    public SRGRemapper(Map<String, String> methods, Map<String, String> fields) {
+        this.methods = new LinkedHashMap<>(methods);
+        this.fields = new LinkedHashMap<>(fields);
     }
 
     public String mapName(String name) {
@@ -53,25 +56,26 @@ public final class SRGRemapper {
     public static @Nullable SRGRemapper fromMcpZip(@Nullable Path zip) {
         if (zip == null) return null;
 
-        var remapper = new SRGRemapper();
+        var methods = new LinkedHashMap<String, String>();
+        var fields = new LinkedHashMap<String, String>();
         try (ZipInputStream zin = new ZipInputStream(Files.newInputStream(zip))) {
             ZipEntry ent;
             while ((ent = zin.getNextEntry()) != null) {
                 if (ent.getName().equals("methods.csv")) {
-                    loadMappingCSV(zin, remapper.methods::put);
+                    loadMappingCSV(zin, methods::put);
                 }
                 if (ent.getName().equals("fields.csv")) {
-                    loadMappingCSV(zin, remapper.fields::put);
+                    loadMappingCSV(zin, fields::put);
                 }
             }
         } catch (IOException ex) {
             throw new RuntimeException("Failed to load mcp mappings.", ex);
         }
-        if (remapper.fields.isEmpty() && remapper.methods.isEmpty()) {
+        if (fields.isEmpty() && methods.isEmpty()) {
             LOGGER.warn("Did not load any mappings from {} are you sure its an mcp zip?", zip);
             return null;
         }
-        return remapper;
+        return new SRGRemapper(methods, fields);
     }
 
     private static void loadMappingCSV(InputStream in, BiConsumer<String, String> names) throws IOException {
