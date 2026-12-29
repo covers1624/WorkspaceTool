@@ -17,15 +17,21 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: '0'
-      - name: Cache
+      - name: Libs Cache
         uses: actions/cache@v4
         with:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
+            ~/.workspace_tool/libraries
+          key: libs-cache-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: libs-cache-
+      - name: OS Cache
+        uses: actions/cache@v4
+        with:
+          path: |
             ~/.gradle/jdks
             ~/.workspace_tool/jdks
-            ~/.workspace_tool/libraries
           key: cache-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
           restore-keys: cache-${{ runner.os }}-
       - name: Setup Java 25
