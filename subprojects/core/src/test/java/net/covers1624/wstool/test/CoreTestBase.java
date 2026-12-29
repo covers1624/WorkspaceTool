@@ -50,7 +50,6 @@ public abstract class CoreTestBase extends TestBase {
             outputDir = Path.of("./testOutput/" + name);
             projectDir = Files.createTempDirectory("test").toRealPath().resolve(name);
             env = testEnvironment(
-                    projectDir.resolve(".wstool_sys"),
                     projectDir
             );
         }
@@ -103,6 +102,7 @@ public abstract class CoreTestBase extends TestBase {
                 if (fName.endsWith(".iml") || fName.endsWith(".xml")) {
                     String str = Files.readString(newFile, StandardCharsets.UTF_8);
                     str = str.replaceAll(projectDir.toString(), "\\$PROJECT_DIR\\$");
+                    str = str.replaceAll(env.systemFolder().toString(), "\\$PROJECT_DIR\\$/.wstool_sys");
                     str = str.replace("\r\n", "\n");
                     Files.writeString(newFile, str, StandardCharsets.UTF_8);
                 }

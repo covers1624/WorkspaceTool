@@ -102,15 +102,14 @@ public class WorkspaceTool {
                 .toList();
         LOGGER.info("Found {} modules.", modulePaths.size());
 
-        env.putService(HttpEngine.class, OkHttpEngine.create());
-        env.putService(JdkProvider.class, new JdkProvider(env));
+        // HttpEngine, JdkProvider and GitCommands are allowed to be
+        // overridden by a custom invocation of WorkspaceTool. This is for
+        // use by the test framework.
+        env.tryCreateService(HttpEngine.class, _ -> OkHttpEngine.create());
+        env.tryCreateService(JdkProvider.class, JdkProvider::new);
+        env.tryCreateService(GitCommands.class, _ -> new GitCommands());
+
         env.putService(GradleTaskExecutor.class, new GradleTaskExecutor(env));
-
-        // Allow unit tests to override the GitCommands service.
-        if (env.findService(GitCommands.class) == null) {
-            env.putService(GitCommands.class, new GitCommands());
-        }
-
         GradleModelExtractor modelExtractor = new GradleModelExtractor(env, config.gradleHashables());
         env.putService(GradleModelExtractor.class, modelExtractor);
 

@@ -6,6 +6,8 @@ import org.jetbrains.annotations.Nullable;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Function;
+import java.util.function.Supplier;
 
 /**
  * Created by covers1624 on 17/5/23.
@@ -34,6 +36,19 @@ public interface Environment {
      * @param thing The service.
      */
     <T> void putService(Class<? extends T> clazz, T thing);
+
+    /**
+     * Attempt to create and register a service if it has not
+     * already been registered.
+     *
+     * @param clazz The type of the service.
+     * @param thing The supplier for the service.
+     */
+    default <T> void tryCreateService(Class<? extends T> clazz, Function<? super Environment, ? extends T> thing) {
+        if (findService(clazz) == null) {
+            putService(clazz, thing.apply(this));
+        }
+    }
 
     /**
      * Get some typed service from the environment.
