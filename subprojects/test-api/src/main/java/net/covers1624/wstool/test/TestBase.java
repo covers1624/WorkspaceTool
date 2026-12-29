@@ -1,6 +1,7 @@
 package net.covers1624.wstool.test;
 
 import net.covers1624.wstool.api.Environment;
+import net.covers1624.wstool.api.GitCommands;
 import net.covers1624.wstool.api.TestToggles;
 
 import java.nio.file.Path;
@@ -17,6 +18,7 @@ public class TestBase {
                 TestToggles.FORCE_DEP_SYMLINKS, true,
                 TestToggles.DISABLE_ASSETS, true
         )));
+        env.putService(GitCommands.class, new GitCommands());
         return env;
     }
 }

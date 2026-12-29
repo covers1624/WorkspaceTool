@@ -7,6 +7,7 @@ import net.covers1624.quack.maven.MavenNotation;
 import net.covers1624.quack.net.httpapi.HttpEngine;
 import net.covers1624.quack.net.httpapi.okhttp.OkHttpEngine;
 import net.covers1624.wstool.api.Environment;
+import net.covers1624.wstool.api.GitCommands;
 import net.covers1624.wstool.api.JdkProvider;
 import net.covers1624.wstool.api.ModuleProcessor;
 import net.covers1624.wstool.api.config.Config;
@@ -104,6 +105,11 @@ public class WorkspaceTool {
         env.putService(HttpEngine.class, OkHttpEngine.create());
         env.putService(JdkProvider.class, new JdkProvider(env));
         env.putService(GradleTaskExecutor.class, new GradleTaskExecutor(env));
+
+        // Allow unit tests to override the GitCommands service.
+        if (env.findService(GitCommands.class) == null) {
+            env.putService(GitCommands.class, new GitCommands());
+        }
 
         GradleModelExtractor modelExtractor = new GradleModelExtractor(env, config.gradleHashables());
         env.putService(GradleModelExtractor.class, modelExtractor);

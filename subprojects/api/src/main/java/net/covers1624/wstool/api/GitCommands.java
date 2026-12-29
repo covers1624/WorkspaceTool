@@ -8,7 +8,6 @@ import org.eclipse.jgit.lib.*;
 import org.eclipse.jgit.revwalk.RevWalk;
 import org.eclipse.jgit.transport.RemoteConfig;
 import org.eclipse.jgit.transport.URIish;
-import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -23,39 +22,19 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 /**
  * Created by covers1624 on 1/13/25.
  */
-public class GitRepoManager {
+public class GitCommands {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(GitRepoManager.class);
-
-    private final Path repoDir;
-
-    private @Nullable RepoConfig config;
-
-    public GitRepoManager(Path repoDir) {
-        this.repoDir = repoDir;
-    }
-
-    public GitRepoManager setConfig(String url, String branch, String commit) {
-        config = new RepoConfig(url, branch, commit);
-
-        return this;
-    }
-
-    public Path getRepoDir() {
-        return repoDir;
-    }
+    private static final Logger LOGGER = LoggerFactory.getLogger(GitCommands.class);
 
     /**
-     * Checkout the configured branch and commit.
+     * Checkout the given repo's commit on the specified branch.
      * <p>
      * Any changes in the working directory will be voided.
      *
      * @return If any actions were performed.
      */
-    public boolean checkout() throws IOException {
-        if (config == null) throw new RuntimeException("Not configured,");
-
-        LOGGER.info("Validating clone of {} in {}", config.url, repoDir);
+    public boolean checkout(Path repoDir, String url, String branch, String commit) throws IOException {
+        LOGGER.info("Validating clone of {} in {}", url, repoDir);
         ProgressMonitor pm = new TextProgressMonitor(new OutputStreamWriter(System.out, UTF_8));
 
         Git git;
@@ -78,14 +57,14 @@ public class GitRepoManager {
                     .filter(e -> e.getName().equals("origin"))
                     .firstOrDefault();
             URIish remoteUri = remote != null && !remote.getURIs().isEmpty() ? remote.getURIs().get(0) : null;
-            if (remoteUri == null || !config.url.equals(remoteUri.toString())) {
-                LOGGER.info("Setting 'origin' to '{}'", config.url);
+            if (remoteUri == null || !url.equals(remoteUri.toString())) {
+                LOGGER.info("Setting 'origin' to '{}'", url);
                 git.remoteRemove()
                         .setRemoteName("origin")
                         .call();
                 git.remoteAdd()
                         .setName("origin")
-                        .setUri(new URIish(config.url))
+                        .setUri(new URIish(url))
                         .call();
             }
 
@@ -93,8 +72,8 @@ public class GitRepoManager {
             ObjectId currentCommitObject = repo.resolve("HEAD");
             String currentCommit = currentCommitObject != null ? currentCommitObject.name() : null;
 
-            boolean correctBranch = config.branch.equals(currentBranch);
-            boolean correctCommit = config.commit.equals(currentCommit);
+            boolean correctBranch = branch.equals(currentBranch);
+            boolean correctCommit = commit.equals(currentCommit);
             if (correctBranch && correctCommit) {
                 LOGGER.info("Validated. No changes.");
                 return false;
@@ -106,18 +85,18 @@ public class GitRepoManager {
                     .setProgressMonitor(pm)
                     .call();
 
-            ObjectId commitObject = repo.resolve(config.commit);
+            ObjectId commitObject = repo.resolve(commit);
             if (commitObject == null) {
-                throw new RuntimeException("Commit " + config.commit + " does not exist.");
+                throw new RuntimeException("Commit " + commit + " does not exist.");
             }
 
-            boolean branchExists = repo.findRef(Constants.R_HEADS + config.branch) != null;
+            boolean branchExists = repo.findRef(Constants.R_HEADS + branch) != null;
 
             if (!branchExists) {
-                LOGGER.info("Checking out new branch {} at {}.", config.branch, config.commit);
+                LOGGER.info("Checking out new branch {} at {}.", branch, commit);
                 git.checkout()
                         .setCreateBranch(true)
-                        .setName(config.branch)
+                        .setName(branch)
                         .setStartPoint(revWalk.parseCommit(commitObject))
                         .call();
             } else {
@@ -131,16 +110,16 @@ public class GitRepoManager {
                         .call();
 
                 if (!correctBranch) {
-                    LOGGER.info("Switching to existing branch {}.", config.branch);
+                    LOGGER.info("Switching to existing branch {}.", branch);
                     git.checkout()
-                            .setName(config.branch)
+                            .setName(branch)
                             .call();
                 }
 
-                LOGGER.info("Resetting branch to commit {}.", config.commit);
+                LOGGER.info("Resetting branch to commit {}.", commit);
                 git.reset()
                         .setMode(ResetCommand.ResetType.HARD)
-                        .setRef(config.commit)
+                        .setRef(commit)
                         .call();
             }
             LOGGER.info("Validated. Commit/branch changed.");
@@ -149,6 +128,4 @@ public class GitRepoManager {
             throw new IOException(ex);
         }
     }
-
-    private record RepoConfig(String url, String branch, String commit) { }
 }

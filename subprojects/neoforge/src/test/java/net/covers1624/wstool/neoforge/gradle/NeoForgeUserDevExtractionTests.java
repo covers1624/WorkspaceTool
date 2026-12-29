@@ -1,7 +1,6 @@
 package net.covers1624.wstool.neoforge.gradle;
 
 import net.covers1624.quack.collection.FastStream;
-import net.covers1624.wstool.api.GitRepoManager;
 import net.covers1624.wstool.gradle.GradleModelExtractor;
 import net.covers1624.wstool.gradle.api.GradleEmitter;
 import net.covers1624.wstool.gradle.api.GradleTestBase;
@@ -13,7 +12,6 @@ import net.covers1624.wstool.minecraft.SideAttribute;
 import net.covers1624.wstool.neoforge.gradle.api.NeoForgeGradleVersion;
 import org.gradle.util.GradleVersion;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
 import java.nio.file.Path;

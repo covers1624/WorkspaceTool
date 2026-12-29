@@ -1,7 +1,7 @@
 package net.covers1624.wstool.neoforge.gradle;
 
 import net.covers1624.quack.collection.FastStream;
-import net.covers1624.wstool.api.GitRepoManager;
+import net.covers1624.wstool.api.GitCommands;
 import net.covers1624.wstool.gradle.api.GradleTestBase;
 import net.covers1624.wstool.gradle.api.data.ConfigurationData;
 import net.covers1624.wstool.gradle.api.data.ConfigurationList;
@@ -21,38 +21,51 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 public class NeoDevExtractionTests extends GradleTestBase {
 
+    private static final GitCommands git = new GitCommands();
+
     @Test
     public void test_Neo_1_21_1(@TempDir Path tempDir) throws Throwable {
-        GitRepoManager repoManager = new GitRepoManager(tempDir.resolve("NeoForge"));
-        repoManager.setConfig("https://github.com/neoforged/NeoForge.git", "1.21.1", "9e0f669ec00098caaa90c24399c3f43e98c15a6b");
-        repoManager.checkout();
+        var repo = tempDir.resolve("NeoForge");
+        git.checkout(
+                repo,
+                "https://github.com/neoforged/NeoForge.git",
+                "1.21.1",
+                "9e0f669ec00098caaa90c24399c3f43e98c15a6b"
+        );
 
         var extractor = extractor(testEnvironment(tempDir), false);
-        var data = extractor.extractProjectData(repoManager.getRepoDir(), Set.of());
+        var data = extractor.extractProjectData(repo, Set.of());
         assertThat(data.name)
                 .isEqualTo("NeoForge");
     }
 
     @Test
     public void test_Neo_1_21_1_regressionSourceSetsNotExtractedBeforeConfigurations(@TempDir Path tempDir) throws Throwable {
-        GitRepoManager repoManager = new GitRepoManager(tempDir.resolve("NeoForge"));
-        repoManager.setConfig("https://github.com/neoforged/NeoForge.git", "1.21.1", "f7a5bc85bff4ba5d5a2fd5e521eaa375d52dbadf");
-        repoManager.checkout();
+        var repo = tempDir.resolve("NeoForge");
+        git.checkout(
+                repo,
+                "https://github.com/neoforged/NeoForge.git",
+                "1.21.1",
+                "f7a5bc85bff4ba5d5a2fd5e521eaa375d52dbadf");
 
         var extractor = extractor(testEnvironment(tempDir), false);
-        var data = extractor.extractProjectData(repoManager.getRepoDir(), Set.of());
+        var data = extractor.extractProjectData(repo, Set.of());
         assertThat(data.name)
                 .isEqualTo("NeoForge");
     }
 
     @Test
     public void test_Neo_1_21_1_LWJGLDependenciesNotBeingExtractedCorrectly(@TempDir Path tempDir) throws Throwable {
-        GitRepoManager repoManager = new GitRepoManager(tempDir.resolve("NeoForge"));
-        repoManager.setConfig("https://github.com/neoforged/NeoForge.git", "1.21.1", "f7a5bc85bff4ba5d5a2fd5e521eaa375d52dbadf");
-        repoManager.checkout();
+        var repo = tempDir.resolve("NeoForge");
+        git.checkout(
+                repo,
+                "https://github.com/neoforged/NeoForge.git",
+                "1.21.1",
+                "f7a5bc85bff4ba5d5a2fd5e521eaa375d52dbadf"
+        );
 
         var extractor = extractor(testEnvironment(tempDir), false);
-        var data = extractor.extractProjectData(repoManager.getRepoDir(), Set.of());
+        var data = extractor.extractProjectData(repo, Set.of());
         assertThat(data.name)
                 .isEqualTo("NeoForge");
 
@@ -85,12 +98,16 @@ public class NeoDevExtractionTests extends GradleTestBase {
 
     @Test
     public void test_Neo_1_21_1_regressionProjectDependenciesMissing(@TempDir Path tempDir) throws Throwable {
-        GitRepoManager repoManager = new GitRepoManager(tempDir.resolve("NeoForge"));
-        repoManager.setConfig("https://github.com/neoforged/NeoForge.git", "1.21.1", "f7a5bc85bff4ba5d5a2fd5e521eaa375d52dbadf");
-        repoManager.checkout();
+        var repo = tempDir.resolve("NeoForge");
+        git.checkout(
+                repo,
+                "https://github.com/neoforged/NeoForge.git",
+                "1.21.1",
+                "f7a5bc85bff4ba5d5a2fd5e521eaa375d52dbadf"
+        );
 
         var extractor = extractor(testEnvironment(tempDir), false);
-        var data = extractor.extractProjectData(repoManager.getRepoDir(), Set.of());
+        var data = extractor.extractProjectData(repo, Set.of());
         assertThat(data.name)
                 .isEqualTo("NeoForge");
 
@@ -108,12 +125,16 @@ public class NeoDevExtractionTests extends GradleTestBase {
 
     @Test
     public void test_Neo_1_21_1_neoDevData(@TempDir Path tempDir) throws Throwable {
-        GitRepoManager repoManager = new GitRepoManager(tempDir.resolve("NeoForge"));
-        repoManager.setConfig("https://github.com/neoforged/NeoForge.git", "1.21.1", "f7a5bc85bff4ba5d5a2fd5e521eaa375d52dbadf");
-        repoManager.checkout();
+        var repo = tempDir.resolve("NeoForge");
+        git.checkout(
+                repo,
+                "https://github.com/neoforged/NeoForge.git",
+                "1.21.1",
+                "f7a5bc85bff4ba5d5a2fd5e521eaa375d52dbadf"
+        );
 
         var extractor = extractor(testEnvironment(tempDir), false);
-        var data = extractor.extractProjectData(repoManager.getRepoDir(), Set.of());
+        var data = extractor.extractProjectData(repo, Set.of());
         assertThat(data.name)
                 .isEqualTo("NeoForge");
         var subProjectList = data.getData(SubProjectList.class);
@@ -142,12 +163,16 @@ public class NeoDevExtractionTests extends GradleTestBase {
 
     @Test
     public void test_Neo_1_21_1_BuildSrcPlugin(@TempDir Path tempDir) throws Throwable {
-        GitRepoManager repoManager = new GitRepoManager(tempDir.resolve("NeoForge"));
-        repoManager.setConfig("https://github.com/neoforged/NeoForge.git", "1.21.1", "a9a8f46c05f70bdf85f5ba587af83d2b507de449");
-        repoManager.checkout();
+        var repo = tempDir.resolve("NeoForge");
+        git.checkout(
+                repo,
+                "https://github.com/neoforged/NeoForge.git",
+                "1.21.1",
+                "a9a8f46c05f70bdf85f5ba587af83d2b507de449"
+        );
 
         var extractor = extractor(testEnvironment(tempDir), false);
-        var data = extractor.extractProjectData(repoManager.getRepoDir(), Set.of());
+        var data = extractor.extractProjectData(repo, Set.of());
         assertThat(data.name)
                 .isEqualTo("NeoForge-Root");
         var subProjectList = data.getData(SubProjectList.class);
@@ -176,12 +201,16 @@ public class NeoDevExtractionTests extends GradleTestBase {
 
     @Test
     public void test_Neo_1_21_4(@TempDir Path tempDir) throws Throwable {
-        GitRepoManager repoManager = new GitRepoManager(tempDir.resolve("NeoForge"));
-        repoManager.setConfig("https://github.com/neoforged/NeoForge.git", "1.21.x", "28b7490e5863f57281f778e40654c710a5306151");
-        repoManager.checkout();
+        var repo = tempDir.resolve("NeoForge");
+        git.checkout(
+                repo,
+                "https://github.com/neoforged/NeoForge.git",
+                "1.21.x",
+                "28b7490e5863f57281f778e40654c710a5306151"
+        );
 
         var extractor = extractor(testEnvironment(tempDir), false);
-        var data = extractor.extractProjectData(repoManager.getRepoDir(), Set.of());
+        var data = extractor.extractProjectData(repo, Set.of());
         assertThat(data.name)
                 .isEqualTo("NeoForge-Root");
     }

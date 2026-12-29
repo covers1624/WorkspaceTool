@@ -5,7 +5,7 @@ import net.covers1624.quack.collection.FastStream;
 import net.covers1624.quack.util.SneakyUtils;
 import net.covers1624.wstool.WorkspaceTool;
 import net.covers1624.wstool.api.Environment;
-import net.covers1624.wstool.api.GitRepoManager;
+import net.covers1624.wstool.api.GitCommands;
 import net.covers1624.wstool.gradle.api.GradleEmitter;
 import net.covers1624.wstool.util.DeletingFileVisitor;
 import org.assertj.core.api.AutoCloseableSoftAssertions;
@@ -67,9 +67,7 @@ public abstract class CoreTestBase extends TestBase {
         }
 
         public TestInstance cloneRepo(String path, String repo, String branch, String commit) throws IOException {
-            GitRepoManager repoManager = new GitRepoManager(projectDir.resolve(path));
-            repoManager.setConfig(repo, branch, commit);
-            repoManager.checkout();
+            env.getService(GitCommands.class).checkout(projectDir.resolve(path), repo, branch, commit);
             return this;
         }
 
