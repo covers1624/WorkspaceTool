@@ -53,7 +53,7 @@ subprojects { subProject ->
         testImplementation 'org.junit.jupiter:junit-jupiter-params:5.14.0'
         testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.14.0'
         testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.14.0'
-        if (!isTestApi) {
+        if (!isTestApi && subProject.name != 'api') {
             testImplementation project(':test-api')
         }
         testImplementation 'org.assertj:assertj-core:3.27.6'

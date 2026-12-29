@@ -1,6 +1,7 @@
 package net.covers1624.wstool.api;
 
 import net.covers1624.quack.util.SneakyUtils;
+import org.jetbrains.annotations.Nullable;
 
 import java.nio.file.Path;
 import java.util.HashMap;
@@ -42,6 +43,14 @@ public interface Environment {
      */
     <T> T getService(Class<? extends T> clazz);
 
+    /**
+     * Find some typed service in the environment.
+     *
+     * @param clazz The service type.
+     * @return The service.
+     */
+    <T> @Nullable T findService(Class<? extends T> clazz);
+
     static Environment of() {
         var sysFolderOverride = System.getenv("WSTOOL_SYS_FOLDER");
         Path sysFolder;
@@ -81,6 +90,11 @@ public interface Environment {
                 if (service == null) throw new IllegalStateException("Service " + clazz.getName() + " is not available.");
 
                 return SneakyUtils.unsafeCast(service);
+            }
+
+            @Override
+            public @Nullable <T> T findService(Class<? extends T> clazz) {
+                return SneakyUtils.unsafeCast(serviceMap.get(clazz));
             }
         };
     }

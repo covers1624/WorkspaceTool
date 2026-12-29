@@ -6,6 +6,7 @@ import net.covers1624.quack.net.httpapi.okhttp.OkHttpEngine;
 import net.covers1624.wstool.api.Environment;
 import net.covers1624.wstool.api.JdkProvider;
 import net.covers1624.wstool.gradle.GradleModelExtractor;
+import net.covers1624.wstool.test.TestBase;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -15,7 +16,7 @@ import java.util.List;
 /**
  * Created by covers1624 on 1/9/23.
  */
-public class GradleTestBase {
+public class GradleTestBase extends TestBase {
 
     private static final HttpEngine HTTP_ENGINE = OkHttpEngine.create();
     private static final Environment REAL_ENV = Environment.of();
@@ -32,7 +33,7 @@ public class GradleTestBase {
     }
 
     protected static Environment testEnvironment(Path projectDir) {
-        var env = Environment.of(projectDir.resolve(".wstool_sys/"), projectDir);
+        var env = testEnvironment(projectDir.resolve(".wstool_sys/"), projectDir);
         env.putService(HttpEngine.class, HTTP_ENGINE);
         env.putService(JdkProvider.class, JDK_PROVIDER);
         return env;

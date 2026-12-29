@@ -8,6 +8,8 @@ java {
 base.archivesName = 'test-api'
 
 dependencies {
+    api project(':api')
+
     runtimeOnly loggerLibs.log4j2.core
     runtimeOnly loggerLibs.log4j2.slf4j
     runtimeOnly loggerLibs.log4j2.jul

@@ -13,7 +13,7 @@ import java.io.IOException;
 // it's impractical at the moment to generalize their outputs for all platforms
 // or store golden outputs for their respective platforms.
 @EnabledOnOs (OS.LINUX)
-public class TestNeoForge extends TestBase {
+public class TestNeoForge extends CoreTestBase {
 
     @Test
     public void testNF_1_21_1_ng() throws IOException {
@@ -34,7 +34,6 @@ public class TestNeoForge extends TestBase {
                     
                     workspace:
                       type: "intellij"
-                      linkingMode: 'force_broken_symlinks'
                       runs:
                       - name: Client
                         run_dir: ./run
@@ -101,7 +100,6 @@ public class TestNeoForge extends TestBase {
                     
                     workspace:
                       type: "intellij"
-                      linkingMode: 'force_broken_symlinks'
                       compilerHeapMemory: 2048
                       runs:
                       - name: Client
@@ -140,7 +138,6 @@ public class TestNeoForge extends TestBase {
                     
                     workspace:
                       type: "intellij"
-                      linkingMode: 'force_broken_symlinks'
                       runs:
                       - name: Client
                         run_dir: ./run
@@ -178,7 +175,6 @@ public class TestNeoForge extends TestBase {
                     
                     workspace:
                       type: "intellij"
-                      linkingMode: 'force_broken_symlinks'
                       runs:
                       - name: Client
                         run_dir: ./run

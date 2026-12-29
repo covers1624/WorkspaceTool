@@ -2,7 +2,6 @@ package net.covers1624.wstool.test;
 
 import com.google.common.collect.Sets;
 import net.covers1624.quack.collection.FastStream;
-import net.covers1624.quack.io.CopyingFileVisitor;
 import net.covers1624.quack.util.SneakyUtils;
 import net.covers1624.wstool.WorkspaceTool;
 import net.covers1624.wstool.api.Environment;
@@ -28,9 +27,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * Created by covers1624 on 5/22/25.
  */
-public abstract class TestBase {
+public abstract class CoreTestBase extends TestBase {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(TestBase.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(CoreTestBase.class);
 
     private static final boolean CI = Boolean.parseBoolean(System.getenv("CI"));
     private static final boolean IS_UPDATE = Boolean.getBoolean("net.covers1624.covers1624.wstool.test_update");
@@ -43,6 +42,7 @@ public abstract class TestBase {
 
         private final Path outputDir;
         private final Path projectDir;
+        private final Environment env;
 
         private boolean includeLibraries = false;
         private final Set<String> ignoredFiles = new HashSet<>();
@@ -50,6 +50,10 @@ public abstract class TestBase {
         public TestInstance(String name) throws IOException {
             outputDir = Path.of("./testOutput/" + name);
             projectDir = Files.createTempDirectory("test").toRealPath().resolve(name);
+            env = testEnvironment(
+                    projectDir.resolve(".wstool_sys"),
+                    projectDir
+            );
         }
 
         public TestInstance includeLibraries() {
@@ -81,10 +85,6 @@ public abstract class TestBase {
         }
 
         public void run() throws IOException {
-            Environment env = Environment.of(
-                    projectDir.resolve(".wstool_sys"),
-                    projectDir
-            );
             WorkspaceTool.run(env);
         }
 

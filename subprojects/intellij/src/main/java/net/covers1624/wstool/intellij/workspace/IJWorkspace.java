@@ -146,7 +146,7 @@ public class IJWorkspace implements Workspace {
     }
 
     private DependencyResolver resolveDependencies(Path ideaDir) {
-        MavenDependencyCollector depCollector = new MavenDependencyCollector();
+        MavenDependencyCollector depCollector = new MavenDependencyCollector(env);
         modules().values().forEach(depCollector::collectFrom);
 
         runConfigs().values().forEach(depCollector::collectFrom);
