@@ -50,6 +50,12 @@ jobs:
           distribution: 'temurin'
       - name: Check
         run: ./gradlew check -si
+      - name: Kill Gradle daemons
+        if: always() && runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Get-CimInstance Win32_Process -Filter "Name LIKE 'java%' AND CommandLine LIKE '%GradleDaemon%'" |
+            ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
       - name: Cleanup
         if: always()
         shell: bash
