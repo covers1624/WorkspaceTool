@@ -6,6 +6,7 @@
 
 # Include important git files.
 !.gitignore
+!.gitattributes
 !.github/
 
 # Include other important files.
