@@ -1,11 +1,16 @@
 name: build.yml
 on:
-  push:
+  workflow_run:
+    workflows:
+      - Check
+    types:
+      - completed
     branches:
       - main
 
 jobs:
   build:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
@@ -26,4 +31,4 @@ jobs:
           MAVEN_PASS: ${{ secrets.MAVEN_PASS }}
           GPG_PRIVATE_KEY_FILE: ${{ secrets.GPG_PRIVATE_KEY_FILE }}
           GPG_PRIVATE_KEY_PASS: ${{ secrets.GPG_PRIVATE_KEY_PASS }}
-        run: ./gradlew build check publish -si
+        run: ./gradlew build publish -si
