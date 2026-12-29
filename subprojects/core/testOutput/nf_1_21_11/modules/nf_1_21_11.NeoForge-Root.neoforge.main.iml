@@ -226,5 +226,6 @@
     <orderEntry scope="RUNTIME" exported="" type="library" level="project" name="net.fabricmc:sponge-mixin:0.16.5+mixin.0.8.7" />
     <orderEntry scope="RUNTIME" exported="" type="library" level="project" name="io.github.llamalad7:mixinextras-neoforge:0.5.3" />
     <orderEntry scope="RUNTIME" type="module" module-name="nf_1_21_11.CodeChicken.CodeChickenLib.main" />
+    <orderEntry scope="RUNTIME" type="module" module-name="nf_1_21_11.IsAGameLibrary.main" />
   </component>
 </module>

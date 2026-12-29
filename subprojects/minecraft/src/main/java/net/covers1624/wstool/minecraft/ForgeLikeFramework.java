@@ -3,7 +3,6 @@ package net.covers1624.wstool.minecraft;
 import net.covers1624.quack.collection.FastStream;
 import net.covers1624.wstool.api.extension.FrameworkType;
 import net.covers1624.wstool.api.workspace.SourceSet;
-import net.covers1624.wstool.api.workspace.Workspace;
 import org.tomlj.Toml;
 import org.tomlj.TomlTable;
 
@@ -11,20 +10,31 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.jar.Manifest;
 
 /**
  * Created by covers1624 on 7/4/25.
  */
 public interface ForgeLikeFramework extends FrameworkType {
 
-    default List<ModSourceSet> findPossibleMods(Workspace workspace) {
-        return workspace.allProjectModules()
-                .flatMap(e -> e.sourceSets().values())
-                .flatMap(e -> FastStream.of(e.sourcePaths().getOrDefault("resources", List.of())).flatMap(f -> parseMods(e, f)))
-                .toList(FastStream.infer());
+    default List<String> getModuleIds(SourceSet ss) {
+        return FastStream.of(ss.sourcePaths().getOrDefault("resources", List.of()))
+                .flatMap(ForgeLikeFramework::getModuleIds)
+                .toList();
     }
 
-    private static List<ModSourceSet> parseMods(SourceSet sourceSet, Path folder) {
+    private static List<String> getModuleIds(Path folder) {
+        var modsTomlIds = parseModsToml(folder);
+        if (!modsTomlIds.isEmpty()) return modsTomlIds;
+
+        var automaticModuleName = parseAtomaticModuleName(folder);
+        if (!automaticModuleName.isEmpty()) return automaticModuleName;
+
+        // No fallback, Neo/Forge doesn't know how to load this.
+        return List.of();
+    }
+
+    private static List<String> parseModsToml(Path folder) {
         Path modsToml = folder.resolve("META-INF/mods.toml");
         if (Files.notExists(modsToml)) {
             modsToml = folder.resolve("META-INF/neoforge.mods.toml");
@@ -36,12 +46,29 @@ public interface ForgeLikeFramework extends FrameworkType {
             return FastStream.of(toml.getArray("mods").toList())
                     .map(e -> ((TomlTable) e))
                     .map(e -> e.getString("modId"))
-                    .map(e -> new ModSourceSet(e, sourceSet))
                     .toList();
         } catch (IOException ex) {
             throw new RuntimeException("Failed to read mods.toml file.");
         }
     }
 
-    record ModSourceSet(String modId, SourceSet ss) { }
+    private static List<String> parseAtomaticModuleName(Path folder) {
+        var manifestFile = folder.resolve("META-INF/MANIFEST.MF");
+        if (Files.notExists(manifestFile)) return List.of();
+
+        Manifest manifest;
+        try (var is = Files.newInputStream(manifestFile)) {
+            manifest = new Manifest(is);
+        } catch (IOException ex) {
+            throw new RuntimeException("Failed to parse MANIFEST.MF");
+        }
+
+        var mainAttr = manifest.getMainAttributes();
+        if (mainAttr == null) return List.of();
+
+        var moduleName = mainAttr.getValue("Automatic-Module-Name");
+        if (moduleName == null) return List.of();
+
+        return List.of(moduleName);
+    }
 }

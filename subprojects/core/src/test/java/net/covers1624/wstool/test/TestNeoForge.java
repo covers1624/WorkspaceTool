@@ -203,6 +203,53 @@ public class TestNeoForge extends TestBase {
             test.cloneRepo(
                     "CodeChicken/CodeChickenLib", "https://github.com/TheCBProject/CodeChickenLib", "master", "d6667cb693b2b28fb784a2d42987917b06f5114e"
             );
+            test.gradleProject("IsAGameLibrary", "IsAGameLibrary", e -> e
+                    .rootProject()
+                    .withFile("gradle/wrapper/gradle-wrapper.properties", """
+                            distributionBase=GRADLE_USER_HOME
+                            distributionPath=wrapper/dists
+                            distributionUrl=https\\://services.gradle.org/distributions/gradle-9.6.1-bin.zip
+                            zipStoreBase=GRADLE_USER_HOME
+                            zipStorePath=wrapper/dists
+                            """)
+                    .withFile("src/main/resources/META-INF/MANIFEST.MF", """
+                            FMLModType: GAMELIBRARY
+                            Automatic-Module-name: testgamelibrary
+                            """
+                    )
+                    .withSettingsGradle("""
+                            pluginManagement {
+                                repositories {
+                                    gradlePluginPortal()
+                                    maven { url 'https://maven.neoforged.net/releases' }
+                                }
+                            }
+                            
+                            plugins {
+                                id 'org.gradle.toolchains.foojay-resolver-convention' version '0.7.0'
+                            }
+                            """
+                    )
+                    .withBuildGradle("""
+                            plugins {
+                                id 'eclipse'
+                                id 'idea'
+                                id 'maven-publish'
+                                id 'net.neoforged.moddev' version '2.0.76'
+                            }
+                            
+                            neoForge {
+                                version '21.1.72'
+                            
+                                mods {
+                                    main {
+                                        sourceSet sourceSets.main
+                                    }
+                                }
+                            }
+                            """
+                    )
+            );
             test.emitWorkspaceFile("""
                     frameworks:
                       - type: 'neoforge:1.21.10'
@@ -213,6 +260,7 @@ public class TestNeoForge extends TestBase {
                     
                     modules:
                       - "CodeChicken/**"
+                      - "IsAGameLibrary"
                     
                     workspace:
                       type: "intellij"
