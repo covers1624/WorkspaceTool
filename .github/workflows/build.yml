@@ -11,15 +11,20 @@ on:
 jobs:
   build:
     if: ${{ github.event.workflow_run.conclusion == 'success' }}
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest # Be sure to update cache strings if this ever gets pinned.
     steps:
       - uses: actions/checkout@v4
-      - name: Gradle Cache
+      - name: Cache
         uses: actions/cache@v4
         with:
-          path: ~/.gradle
-          key: gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
-          restore-keys: gradle-
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ~/.gradle/jdks
+            ~/.workspace_tool/jdks
+            ~/.workspace_tool/libraries
+          key: cache-ubuntu-latest-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: cache-ubuntu-latest-
       - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
