@@ -8,6 +8,7 @@ import java.util.Map;
 public class TestToggles {
 
     public static final String FORCE_DEP_SYMLINKS = "force-dep-symlinks";
+    public static final String DISABLE_ASSETS = "disable-assets";
 
     private final Map<String, Boolean> flags;
 
