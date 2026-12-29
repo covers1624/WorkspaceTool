@@ -239,7 +239,7 @@ public class JSTExecutor {
                 Files.walkFileTree(input, new SimpleFileVisitor<>() {
                     @Override
                     public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
-                        zos.putNextEntry(new ZipEntry(input.relativize(file).toString()));
+                        zos.putNextEntry(new ZipEntry(input.relativize(file).toString().replace('\\', '/')));
                         Files.copy(file, zos);
                         zos.closeEntry();
                         return FileVisitResult.CONTINUE;
@@ -259,7 +259,7 @@ public class JSTExecutor {
                 Files.walkFileTree(input, new SimpleFileVisitor<>() {
                     @Override
                     public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
-                        var rel = input.relativize(file).toString();
+                        var rel = input.relativize(file).toString().replace('\\', '/');
                         var entry = zipFile.getEntry(rel);
                         if (entry == null) {
                             LOGGER.error("JST deleted input file {}", rel);
