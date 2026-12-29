@@ -49,7 +49,7 @@ public abstract class TestBase {
 
         public TestInstance(String name) throws IOException {
             outputDir = Path.of("./testOutput/" + name);
-            projectDir = Files.createTempDirectory("test").resolve(name);
+            projectDir = Files.createTempDirectory("test").toRealPath().resolve(name);
         }
 
         public TestInstance includeLibraries() {
