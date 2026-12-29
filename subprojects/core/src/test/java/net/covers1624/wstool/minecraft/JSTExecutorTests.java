@@ -6,12 +6,14 @@ import net.covers1624.quack.net.httpapi.okhttp.OkHttpEngine;
 import net.covers1624.wstool.api.Environment;
 import net.covers1624.wstool.api.JdkProvider;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -53,13 +55,34 @@ public class JSTExecutorTests {
             }
             """;
 
-    @Test
-    public void testAccessTransform(@TempDir Path tempDir) throws IOException {
-        var jst = new JSTExecutor(ENV);
-        var srcDir = tempDir.resolve("src");
+    private static final String EXAMPLE2_PUBLIC = """
+            package net.example;
+            
+            public class Example2 {
+                public String myField;
+                public void myMethod();
+            }
+            """;
 
+    @ValueSource (booleans = { false, true })
+    @ParameterizedTest
+    public void testAccessTransform(boolean multipleSrcDirs, @TempDir Path tempDir) throws IOException {
+        var jst = new JSTExecutor(ENV);
+        List<Path> srcDirs = new ArrayList<>();
+
+        var srcDir = tempDir.resolve("src");
         var exampleJava = srcDir.resolve("com/example/Example.java");
         Files.writeString(IOUtils.makeParents(exampleJava), EXAMPLE_PRIVATE);
+
+        srcDirs.add(srcDir);
+
+        if (multipleSrcDirs) {
+            var src2Dir = tempDir.resolve("src2");
+            var example2 = src2Dir.resolve("net/example/Example2.java");
+            Files.writeString(IOUtils.makeParents(example2), EXAMPLE2_PUBLIC);
+            srcDirs.add(example2);
+        }
+
         var at = Files.writeString(tempDir.resolve("at.cfg"), """
                 public com.example.Example myField
                 public com.example.Example myMethod()V
@@ -67,7 +90,7 @@ public class JSTExecutorTests {
 
         jst.applyJST(
                 Set.of(),
-                List.of(srcDir),
+                srcDirs,
                 List.of(),
                 List.of(at),
                 null,
@@ -77,13 +100,26 @@ public class JSTExecutorTests {
         Assertions.assertEquals(EXAMPLE_PUBLIC, Files.readString(exampleJava));
     }
 
-    @Test
-    public void testRemappedAccessTransformer(@TempDir Path tempDir) throws IOException {
+    @ValueSource (booleans = { false, true })
+    @ParameterizedTest
+    public void testRemappedAccessTransformer(boolean multipleSrcDirs, @TempDir Path tempDir) throws IOException {
         var jst = new JSTExecutor(ENV);
-        var srcDir = tempDir.resolve("src");
 
+        List<Path> srcDirs = new ArrayList<>();
+
+        var srcDir = tempDir.resolve("src");
         var exampleJava = srcDir.resolve("com/example/Example.java");
         Files.writeString(IOUtils.makeParents(exampleJava), EXAMPLE_PRIVATE);
+
+        srcDirs.add(srcDir);
+
+        if (multipleSrcDirs) {
+            var src2Dir = tempDir.resolve("src2");
+            var example2 = src2Dir.resolve("net/example/Example2.java");
+            Files.writeString(IOUtils.makeParents(example2), EXAMPLE2_PUBLIC);
+            srcDirs.add(example2);
+        }
+
         var remapper = new SRGRemapper(
                 Map.of("m_12345_", "myMethod"),
                 Map.of("f_12345_", "myField")
@@ -95,7 +131,7 @@ public class JSTExecutorTests {
 
         jst.applyJST(
                 Set.of(),
-                List.of(srcDir),
+                srcDirs,
                 List.of(),
                 List.of(at),
                 null,
