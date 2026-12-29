@@ -21,12 +21,10 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 public class NeoDevExtractionTests extends GradleTestBase {
 
-    private static final GitCommands git = new GitCommands();
-
     @Test
     public void test_Neo_1_21_1(@TempDir Path tempDir) throws Throwable {
         var repo = tempDir.resolve("NeoForge");
-        git.checkout(
+        git().checkout(
                 repo,
                 "https://github.com/neoforged/NeoForge.git",
                 "1.21.1",
@@ -42,7 +40,7 @@ public class NeoDevExtractionTests extends GradleTestBase {
     @Test
     public void test_Neo_1_21_1_regressionSourceSetsNotExtractedBeforeConfigurations(@TempDir Path tempDir) throws Throwable {
         var repo = tempDir.resolve("NeoForge");
-        git.checkout(
+        git().checkout(
                 repo,
                 "https://github.com/neoforged/NeoForge.git",
                 "1.21.1",
@@ -57,7 +55,7 @@ public class NeoDevExtractionTests extends GradleTestBase {
     @Test
     public void test_Neo_1_21_1_LWJGLDependenciesNotBeingExtractedCorrectly(@TempDir Path tempDir) throws Throwable {
         var repo = tempDir.resolve("NeoForge");
-        git.checkout(
+        git().checkout(
                 repo,
                 "https://github.com/neoforged/NeoForge.git",
                 "1.21.1",
@@ -99,7 +97,7 @@ public class NeoDevExtractionTests extends GradleTestBase {
     @Test
     public void test_Neo_1_21_1_regressionProjectDependenciesMissing(@TempDir Path tempDir) throws Throwable {
         var repo = tempDir.resolve("NeoForge");
-        git.checkout(
+        git().checkout(
                 repo,
                 "https://github.com/neoforged/NeoForge.git",
                 "1.21.1",
@@ -126,7 +124,7 @@ public class NeoDevExtractionTests extends GradleTestBase {
     @Test
     public void test_Neo_1_21_1_neoDevData(@TempDir Path tempDir) throws Throwable {
         var repo = tempDir.resolve("NeoForge");
-        git.checkout(
+        git().checkout(
                 repo,
                 "https://github.com/neoforged/NeoForge.git",
                 "1.21.1",
@@ -164,7 +162,7 @@ public class NeoDevExtractionTests extends GradleTestBase {
     @Test
     public void test_Neo_1_21_1_BuildSrcPlugin(@TempDir Path tempDir) throws Throwable {
         var repo = tempDir.resolve("NeoForge");
-        git.checkout(
+        git().checkout(
                 repo,
                 "https://github.com/neoforged/NeoForge.git",
                 "1.21.1",
@@ -202,7 +200,7 @@ public class NeoDevExtractionTests extends GradleTestBase {
     @Test
     public void test_Neo_1_21_4(@TempDir Path tempDir) throws Throwable {
         var repo = tempDir.resolve("NeoForge");
-        git.checkout(
+        git().checkout(
                 repo,
                 "https://github.com/neoforged/NeoForge.git",
                 "1.21.x",
