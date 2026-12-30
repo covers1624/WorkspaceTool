@@ -8,7 +8,7 @@
     <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/run" />
     <envs>
       <env name="TEST_ENV" value="$PROJECT_DIR$/CodeChicken/CodeChickenLib" />
-      <env name="MOD_CLASSES" value="minecraft%%$PROJECT_DIR$/out/NeoForge-Root_neoforge_main:minecraft%%$PROJECT_DIR$/out/NeoForge-Root_neoforge_main:minecraft%%$PROJECT_DIR$/out/NeoForge-Root_neoforge_client:minecraft%%$PROJECT_DIR$/out/NeoForge-Root_neoforge_client:neoforge-coremods%%$PROJECT_DIR$/out/NeoForge-Root_neoforge-coremods_main:neoforge-coremods%%$PROJECT_DIR$/out/NeoForge-Root_neoforge-coremods_main:codechickenlib%%$PROJECT_DIR$/out/CodeChicken_CodeChickenLib_main:codechickenlib%%$PROJECT_DIR$/out/CodeChicken_CodeChickenLib_main:testgamelibrary%%$PROJECT_DIR$/out/IsAGameLibrary_main:testgamelibrary%%$PROJECT_DIR$/out/IsAGameLibrary_main" />
+      <env name="MOD_CLASSES" value="minecraft%%$PROJECT_DIR$/out/NeoForge-Root_neoforge_main:minecraft%%$PROJECT_DIR$/out/NeoForge-Root_neoforge_main:minecraft%%$PROJECT_DIR$/out/NeoForge-Root_neoforge_client:minecraft%%$PROJECT_DIR$/out/NeoForge-Root_neoforge_client:neoforge-coremods%%$PROJECT_DIR$/out/NeoForge-Root_neoforge-coremods_main:neoforge-coremods%%$PROJECT_DIR$/out/NeoForge-Root_neoforge-coremods_main:codechickenlib%%$PROJECT_DIR$/out/CodeChicken_CodeChickenLib_main:codechickenlib%%$PROJECT_DIR$/out/CodeChicken_CodeChickenLib_main:testgamelibrary%%$PROJECT_DIR$/out/IsAGameLibrary_data:testgamelibrary%%$PROJECT_DIR$/out/IsAGameLibrary_data:testgamelibrary%%$PROJECT_DIR$/out/IsAGameLibrary_main:testgamelibrary%%$PROJECT_DIR$/out/IsAGameLibrary_main" />
     </envs>
     <method v="2">
       <option name="MakeProject" enabled="true" />

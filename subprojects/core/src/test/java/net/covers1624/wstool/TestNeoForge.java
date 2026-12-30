@@ -235,8 +235,14 @@ public class TestNeoForge extends CoreTestBase {
                                 id 'net.neoforged.moddev' version '2.0.76'
                             }
                             
+                            sourceSets {
+                                data
+                            }
+                            
                             neoForge {
                                 version '21.1.72'
+                            
+                                addModdingDependenciesTo(sourceSets.data)
                             
                                 mods {
                                     main {

@@ -30,7 +30,7 @@ public interface ForgeLikeFramework extends FrameworkType {
         var automaticModuleName = parseAtomaticModuleName(folder);
         if (!automaticModuleName.isEmpty()) return automaticModuleName;
 
-        // No fallback, Neo/Forge doesn't know how to load this.
+        // We have no idea what the id could be.
         return List.of();
     }
 

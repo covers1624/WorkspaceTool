@@ -173,7 +173,18 @@ public interface NeoForgeFrameworkType extends ForgeLikeFramework {
                         ss.compileDependencies().add(new SourceSetDependency(nfClient, true));
                     }
 
-                    for (var id : getModuleIds(ss)) {
+                    // If the source set is not a mod, assume it's an
+                    // extension of the mod in the 'main' source set.
+                    // TODO non-standard runs Gradle side can do any number of things with source sets here
+                    //      Ideally we extract more information from existing project runs to identify where
+                    //      this source set needs to go.
+                    var ids = getModuleIds(ss);
+                    if (ids.isEmpty() && !ss.name().equals("main")) {
+                        var mainSS = module.sourceSets().get("main");
+                        ids = getModuleIds(mainSS);
+                    }
+
+                    for (var id : ids) {
                         modClasses.add(new ModClass(id, new SourceSetDependency(ss, true)));
                     }
                 }
