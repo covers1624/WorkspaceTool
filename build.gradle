@@ -25,14 +25,10 @@ version = "$version." + (System.getenv("BUILD_NUMBER") ?: "1")
 println "Starting build of WorkspaceTool, Version: ${version}"
 
 subprojects { subProject ->
-    // Test api is special, hardcode no Gradle artifacts, and add to testRuntimeOnly for all other projects.
-    boolean isTestApi = subProject.name == 'test-api'
     apply plugin: 'java'
     apply plugin: 'java-library'
-    if (!isTestApi) {
-        apply plugin: 'maven-publish'
-        apply plugin: 'signing'
-    }
+    apply plugin: 'maven-publish'
+    apply plugin: 'signing'
 
     java {
         disableAutoTargetJvm()
@@ -48,24 +44,8 @@ subprojects { subProject ->
     dependencies {
         compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
         compileOnly 'org.jetbrains:annotations:24.0.1'
-
-        testImplementation 'org.junit.jupiter:junit-jupiter-api:5.14.0'
-        testImplementation 'org.junit.jupiter:junit-jupiter-params:5.14.0'
-        testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.14.0'
-        testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.14.0'
-        if (!isTestApi) {
-            testImplementation project(':test-api')
-        }
-        testImplementation 'org.assertj:assertj-core:3.27.6'
     }
 
-    test {
-        useJUnitPlatform()
-
-        systemProperty('GradleModelExtractor.isGradleTesting', 'true')
-    }
-
-    if (isTestApi) return
     publishing {
         repositories {
             if (System.getenv('MAVEN_PASS')) {

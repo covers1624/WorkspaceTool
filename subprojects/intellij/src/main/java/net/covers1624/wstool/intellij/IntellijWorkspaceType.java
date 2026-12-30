@@ -38,7 +38,6 @@ public record IntellijWorkspaceType(
 
     public enum LinkingMode {
         USE_HARD_LINKS,
-        FORCE_BROKEN_SYMLINKS,
         DISABLED,
     }
 }

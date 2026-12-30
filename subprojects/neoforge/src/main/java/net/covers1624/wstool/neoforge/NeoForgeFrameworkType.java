@@ -1,7 +1,7 @@
 package net.covers1624.wstool.neoforge;
 
 import net.covers1624.wstool.api.Environment;
-import net.covers1624.wstool.api.GitRepoManager;
+import net.covers1624.wstool.api.GitCommands;
 import net.covers1624.wstool.api.HashContainer;
 import net.covers1624.wstool.api.ModuleProcessor;
 import net.covers1624.wstool.api.workspace.Dependency;
@@ -53,18 +53,17 @@ public interface NeoForgeFrameworkType extends ForgeLikeFramework {
         GradleTaskExecutor taskExecutor = env.getService(GradleTaskExecutor.class);
         JSTExecutor jstExecutor = env.getService(JSTExecutor.class);
         AssetDownloader assetDownloader = env.getService(AssetDownloader.class);
+        var git = env.getService(GitCommands.class);
 
         Path rootDir = env.projectRoot().resolve(path());
 
         HashContainer hashContainer = new HashContainer(env.projectCache(), "neoforge");
-        GitRepoManager gitManager = new GitRepoManager(rootDir);
-        gitManager.setConfig(url(), branch(), commit());
 
         var requiresSetupProp = hashContainer.getProperty("requires_setup")
                 .withDefault(true);
 
         try {
-            if (gitManager.checkout()) {
+            if (git.checkout(rootDir, url(), branch(), commit())) {
                 requiresSetupProp.setValue(true);
             }
         } catch (IOException ex) {

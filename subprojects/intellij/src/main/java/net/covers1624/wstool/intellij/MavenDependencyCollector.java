@@ -2,6 +2,8 @@ package net.covers1624.wstool.intellij;
 
 import net.covers1624.quack.io.IOUtils;
 import net.covers1624.quack.maven.MavenNotation;
+import net.covers1624.wstool.api.Environment;
+import net.covers1624.wstool.api.TestToggles;
 import net.covers1624.wstool.api.workspace.Dependency;
 import net.covers1624.wstool.api.workspace.Module;
 import net.covers1624.wstool.api.workspace.SourceSet;
@@ -40,10 +42,15 @@ public class MavenDependencyCollector {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MavenDependencyCollector.class);
 
+    private final Environment env;
     private final Map<MavenNotation, CollectedEntry> collectedDependencies = new HashMap<>();
     private final Map<Dependency.MavenDependency, CollectedEntry> depToEntry = new HashMap<>();
 
     private boolean hardlinkFailed = false;
+
+    public MavenDependencyCollector(Environment env) {
+        this.env = env;
+    }
 
     public void collectFrom(Module module) {
         for (SourceSet ss : module.sourceSets().values()) {
@@ -116,6 +123,15 @@ public class MavenDependencyCollector {
         Path linkedFile = dir.resolve(originalFile.getFileName());
         // The gradle file was deleted from gradle cache.
         if (Files.exists(linkedFile) && Files.notExists(originalFile)) return linkedFile;
+
+        // Exists for Integration tests, just so we have paths relative to the project root.
+        if (TestToggles.getFlag(env, TestToggles.FORCE_DEP_SYMLINKS)) {
+            Files.deleteIfExists(linkedFile);
+            IOUtils.makeParents(linkedFile);
+            Files.createSymbolicLink(IOUtils.makeParents(linkedFile), originalFile);
+            return linkedFile;
+        }
+
         switch (linkingMode) {
             case USE_HARD_LINKS -> {
                 // TODO, we should check if the inode of hardlinkFile and originalFile are identical and bail.
@@ -137,12 +153,6 @@ public class MavenDependencyCollector {
                         hardlinkFailed = true;
                     }
                 }
-            }
-            case FORCE_BROKEN_SYMLINKS -> {
-                Files.deleteIfExists(linkedFile);
-                IOUtils.makeParents(linkedFile);
-                // This only exists for the test engine.
-                Files.createSymbolicLink(IOUtils.makeParents(linkedFile), originalFile);
             }
             case DISABLED -> { }
         }

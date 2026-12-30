@@ -7,6 +7,7 @@ import net.covers1624.quack.net.HttpEngineDownloadAction;
 import net.covers1624.quack.net.httpapi.HttpEngine;
 import net.covers1624.quack.util.HashUtils;
 import net.covers1624.wstool.api.Environment;
+import net.covers1624.wstool.api.TestToggles;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -26,11 +27,13 @@ public class AssetDownloader {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AssetDownloader.class);
 
+    private final Environment env;
     private final HttpEngine http;
     public final Path assetsDir;
     public final Path versionsDir;
 
     public AssetDownloader(Environment env) {
+        this.env = env;
         http = env.getService(HttpEngine.class);
         versionsDir = env.systemFolder().resolve("versions");
         assetsDir = env.systemFolder().resolve("assets");
@@ -46,16 +49,19 @@ public class AssetDownloader {
             }
 
             var versionManifest = VersionManifest.update(http, versionsDir, versionInList);
-            var assetIndex = AssetIndexManifest.update(http, assetsDir, versionManifest);
 
-            try (var executor = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors() - 1)) {
-                var futures = FastStream.of(assetIndex.objects().values())
-                        .distinct()
-                        .map(e -> updateAsset(executor, http, assetsDir, e))
-                        .toList()
-                        .toArray(CompletableFuture[]::new);
-                CompletableFuture.allOf(futures)
-                        .join();
+            if (!TestToggles.getFlag(env, TestToggles.DISABLE_ASSETS)) {
+                var assetIndex = AssetIndexManifest.update(http, assetsDir, versionManifest);
+
+                try (var executor = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors() - 1)) {
+                    var futures = FastStream.of(assetIndex.objects().values())
+                            .distinct()
+                            .map(e -> updateAsset(executor, http, assetsDir, e))
+                            .toList()
+                            .toArray(CompletableFuture[]::new);
+                    CompletableFuture.allOf(futures)
+                            .join();
+                }
             }
 
             return versionManifest.assetIndex();

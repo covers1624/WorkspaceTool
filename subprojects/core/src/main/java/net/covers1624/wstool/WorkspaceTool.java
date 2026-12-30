@@ -7,6 +7,7 @@ import net.covers1624.quack.maven.MavenNotation;
 import net.covers1624.quack.net.httpapi.HttpEngine;
 import net.covers1624.quack.net.httpapi.okhttp.OkHttpEngine;
 import net.covers1624.wstool.api.Environment;
+import net.covers1624.wstool.api.GitCommands;
 import net.covers1624.wstool.api.JdkProvider;
 import net.covers1624.wstool.api.ModuleProcessor;
 import net.covers1624.wstool.api.config.Config;
@@ -101,10 +102,14 @@ public class WorkspaceTool {
                 .toList();
         LOGGER.info("Found {} modules.", modulePaths.size());
 
-        env.putService(HttpEngine.class, OkHttpEngine.create());
-        env.putService(JdkProvider.class, new JdkProvider(env));
-        env.putService(GradleTaskExecutor.class, new GradleTaskExecutor(env));
+        // HttpEngine, JdkProvider and GitCommands are allowed to be
+        // overridden by a custom invocation of WorkspaceTool. This is for
+        // use by the test framework.
+        env.tryCreateService(HttpEngine.class, _ -> OkHttpEngine.create());
+        env.tryCreateService(JdkProvider.class, JdkProvider::new);
+        env.tryCreateService(GitCommands.class, _ -> new GitCommands());
 
+        env.putService(GradleTaskExecutor.class, new GradleTaskExecutor(env));
         GradleModelExtractor modelExtractor = new GradleModelExtractor(env, config.gradleHashables());
         env.putService(GradleModelExtractor.class, modelExtractor);
 

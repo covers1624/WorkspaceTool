@@ -11,9 +11,9 @@ dependencies {
     api project(":api")
     api project(":gradle")
 
-    api loggerLibs.log4j2.core
-    api loggerLibs.log4j2.slf4j
-    api loggerLibs.log4j2.jul
+    api libs.log4j2.core
+    api libs.log4j2.slf4j
+    api libs.log4j2.jul
 
     api libs.quack
     api libs.snakeyaml
@@ -23,11 +23,29 @@ dependencies {
     runtimeOnly project(':mcforge')
     runtimeOnly project(':neoforge')
 
-    testImplementation project(':gradle-test-api')
-    testImplementation project(':minecraft')
+    testImplementation libs.junit.jupiter.api
+    testImplementation libs.junit.jupiter.params
+    testImplementation libs.assertj
+
+    testRuntimeOnly libs.bundles.junit.runtime
+    testRuntimeOnly libs.junit.jupiter.engine
+
+    testImplementation project(':intellij')
+    testImplementation project(':mcforge')
+    testImplementation project(':neoforge')
+
+    testImplementation libs.gradle.tooling
+
+    testRuntimeOnly project(":gradle-extract")
+    testRuntimeOnly project(":mcforge-gradle-extract")
+    testRuntimeOnly project(":neoforge-gradle-extract")
+
 }
 
 test {
+    useJUnitPlatform()
+
+    systemProperty('GradleModelExtractor.isGradleTesting', 'true')
     systemProperty("net.covers1624.covers1624.wstool.test_update", project.findProperty("test_update") != null)
 }
 
