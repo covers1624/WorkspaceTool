@@ -149,7 +149,6 @@ public interface NeoForgeFrameworkType extends ForgeLikeFramework {
         var legacyClasspath = new LinkedHashSet<>(nfMain.runtimeDependencies());
 
         var modClasses = new ArrayList<ModClass>();
-        var attachedSourceSets = new ArrayList<SourceSet>();
         for (Module module : workspace.allProjectModules()) {
             // TODO this needs to be better, perhaps we can add an exclude param to allProjectModules.
             if (module == nfModule || nfModule.subModules().containsValue(module)) continue;
@@ -165,7 +164,6 @@ public interface NeoForgeFrameworkType extends ForgeLikeFramework {
                     // we always need a non-exported runtime dependency here, so any extra dependencies the module
                     // has are also available for the game to discover.
                     nfMain.runtimeDependencies().add(new SourceSetDependency(ss, false));
-                    attachedSourceSets.add(ss);
 
                     ss.compileDependencies().add(new SourceSetDependency(nfMain, true));
                     // TODO split source set mods will need some work here.
