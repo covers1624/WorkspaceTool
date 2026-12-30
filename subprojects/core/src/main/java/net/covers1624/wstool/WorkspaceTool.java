@@ -374,10 +374,16 @@ public class WorkspaceTool {
             run.mainClass(mainClass);
         }
 
-        run.args().addAll(config.args());
-        run.vmArgs().addAll(config.vmArgs());
-        run.sysProps().putAll(config.sysProps());
-        run.envVars().putAll(config.env());
+        config.args().forEach(e -> run.args().add(replacePlaceholders(e, env)));
+        config.vmArgs().forEach(e -> run.vmArgs().add(replacePlaceholders(e, env)));
+        config.sysProps().forEach((k, v) -> run.sysProps().put(k, replacePlaceholders(v, env)));
+        config.env().forEach((k, v) -> run.envVars().put(k, replacePlaceholders(v, env)));
+    }
+
+    private static String replacePlaceholders(String str, Environment env) {
+        str = str.replace("$root", env.projectRoot().toAbsolutePath().toString());
+
+        return str;
     }
 
     private static List<Extension> loadExtensions() {

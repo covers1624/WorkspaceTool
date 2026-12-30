@@ -273,6 +273,14 @@ public class TestNeoForge extends CoreTestBase {
                           type: 'server'
                       - name: Data
                         run_dir: "./run"
+                        args:
+                          - '$root/CodeChicken/CodeChickenLib'
+                        vm_args:
+                          - '$root/CodeChicken/CodeChickenLib'
+                        sys_props:
+                          test.sysprop: '$root/CodeChicken/CodeChickenLib'
+                        env:
+                          TEST_ENV: '$root/CodeChicken/CodeChickenLib'
                         config:
                           type: 'client_data'
                     """);
