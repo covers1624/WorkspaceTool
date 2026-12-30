@@ -49,7 +49,7 @@ jobs:
           java-version: 25
           distribution: 'temurin'
       - name: Check
-        run: ./gradlew check -si
+        run: ./gradlew build check -si
       - name: Kill Gradle daemons
         if: always() && runner.os == 'Windows'
         shell: pwsh
