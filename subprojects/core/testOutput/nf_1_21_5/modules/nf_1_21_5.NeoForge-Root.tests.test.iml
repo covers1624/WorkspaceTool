@@ -9,9 +9,9 @@
     </content>
     <orderEntry type="inheritedJdk" />
     <orderEntry type="sourceFolder" forTests="false" />
-    <orderEntry scope="COMPILE" exported="" type="module" module-name="nf_1_21_5.NeoForge-Root.neoforge.client" />
-    <orderEntry scope="COMPILE" exported="" type="module" module-name="nf_1_21_5.NeoForge-Root.testframework.main" />
-    <orderEntry scope="COMPILE" exported="" type="module" module-name="nf_1_21_5.NeoForge-Root.tests.main" />
+    <orderEntry scope="PROVIDED" exported="" type="module" module-name="nf_1_21_5.NeoForge-Root.neoforge.client" />
+    <orderEntry scope="PROVIDED" exported="" type="module" module-name="nf_1_21_5.NeoForge-Root.testframework.main" />
+    <orderEntry scope="PROVIDED" exported="" type="module" module-name="nf_1_21_5.NeoForge-Root.tests.main" />
     <orderEntry scope="RUNTIME" exported="" type="module" module-name="nf_1_21_5.NeoForge-Root.neoforge.client" />
     <orderEntry scope="RUNTIME" exported="" type="module" module-name="nf_1_21_5.NeoForge-Root.testframework.main" />
     <orderEntry scope="RUNTIME" exported="" type="module" module-name="nf_1_21_5.NeoForge-Root.tests.main" />

@@ -91,7 +91,7 @@ public final class IJSourceSetModule extends IJModule implements SourceSet {
     @Override
     public List<DependencyEntry> getDependencyEntries() {
         List<DependencyEntry> entries = new ArrayList<>();
-        compileDependencies.forEach(dep -> entries.add(collectDependency(dep, DependencyScope.COMPILE)));
+        compileDependencies.forEach(dep -> entries.add(collectDependency(dep, DependencyScope.PROVIDED)));
         runtimeDependencies.forEach(dep -> entries.add(collectDependency(dep, DependencyScope.RUNTIME)));
         return entries;
     }

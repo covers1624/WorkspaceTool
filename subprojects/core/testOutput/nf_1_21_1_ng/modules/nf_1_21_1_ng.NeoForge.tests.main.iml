@@ -12,9 +12,9 @@
     </content>
     <orderEntry type="inheritedJdk" />
     <orderEntry type="sourceFolder" forTests="false" />
-    <orderEntry scope="COMPILE" exported="" type="module" module-name="nf_1_21_1_ng.NeoForge.neoforge.main" />
-    <orderEntry scope="COMPILE" exported="" type="module" module-name="nf_1_21_1_ng.NeoForge.testframework.main" />
-    <orderEntry scope="COMPILE" exported="" type="library" level="project" name="org.jetbrains:annotations:24.1.0" />
+    <orderEntry scope="PROVIDED" exported="" type="module" module-name="nf_1_21_1_ng.NeoForge.neoforge.main" />
+    <orderEntry scope="PROVIDED" exported="" type="module" module-name="nf_1_21_1_ng.NeoForge.testframework.main" />
+    <orderEntry scope="PROVIDED" exported="" type="library" level="project" name="org.jetbrains:annotations:24.1.0" />
     <orderEntry scope="RUNTIME" exported="" type="module" module-name="nf_1_21_1_ng.NeoForge.neoforge.main" />
     <orderEntry scope="RUNTIME" exported="" type="module" module-name="nf_1_21_1_ng.NeoForge.testframework.main" />
   </component>

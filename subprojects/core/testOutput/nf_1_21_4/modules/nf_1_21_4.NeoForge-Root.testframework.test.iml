@@ -9,7 +9,7 @@
     </content>
     <orderEntry type="inheritedJdk" />
     <orderEntry type="sourceFolder" forTests="false" />
-    <orderEntry scope="COMPILE" exported="" type="module" module-name="nf_1_21_4.NeoForge-Root.testframework.main" />
+    <orderEntry scope="PROVIDED" exported="" type="module" module-name="nf_1_21_4.NeoForge-Root.testframework.main" />
     <orderEntry scope="RUNTIME" exported="" type="module" module-name="nf_1_21_4.NeoForge-Root.testframework.main" />
   </component>
 </module>

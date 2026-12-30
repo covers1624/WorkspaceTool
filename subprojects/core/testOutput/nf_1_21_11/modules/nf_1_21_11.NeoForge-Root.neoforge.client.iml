@@ -12,7 +12,7 @@
     </content>
     <orderEntry type="inheritedJdk" />
     <orderEntry type="sourceFolder" forTests="false" />
-    <orderEntry scope="COMPILE" exported="" type="module" module-name="nf_1_21_11.NeoForge-Root.neoforge.main" />
+    <orderEntry scope="PROVIDED" exported="" type="module" module-name="nf_1_21_11.NeoForge-Root.neoforge.main" />
     <orderEntry scope="RUNTIME" exported="" type="module" module-name="nf_1_21_11.NeoForge-Root.neoforge.main" />
     <orderEntry scope="RUNTIME" exported="" type="library" level="project" name="net.neoforged:DevLaunch:1.0.2" />
   </component>

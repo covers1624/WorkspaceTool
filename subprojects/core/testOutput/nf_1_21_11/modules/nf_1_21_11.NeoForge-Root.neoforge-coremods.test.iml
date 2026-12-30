@@ -9,7 +9,7 @@
     </content>
     <orderEntry type="inheritedJdk" />
     <orderEntry type="sourceFolder" forTests="false" />
-    <orderEntry scope="COMPILE" exported="" type="module" module-name="nf_1_21_11.NeoForge-Root.neoforge-coremods.main" />
+    <orderEntry scope="PROVIDED" exported="" type="module" module-name="nf_1_21_11.NeoForge-Root.neoforge-coremods.main" />
     <orderEntry scope="RUNTIME" exported="" type="module" module-name="nf_1_21_11.NeoForge-Root.neoforge-coremods.main" />
   </component>
 </module>
