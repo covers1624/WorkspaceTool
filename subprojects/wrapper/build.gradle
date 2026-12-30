@@ -59,13 +59,12 @@ tasks.register("shrink", proguard.gradle.ProGuardTask) {
     injars inputJar
     outjars outputJar
 
-    def javaHome = System.getProperty('java.home')
-    if (System.getProperty('java.version').startsWith('1.')) {
-        libraryjars "${javaHome}/lib/rt.jar"
-    } else {
-        libraryjars "${javaHome}/jmods/java.base.jmod", jarfilter: '!**.jar', filter: '!module-info.class'
-        libraryjars "${javaHome}/jmods/java.sql.jmod", jarfilter: '!**.jar', filter: '!module-info.class'
-    }
+    def jdk8 = javaToolchains.launcherFor(java.toolchain).get().metadata.installationPath.asFile
+    libraryjars files(
+            "${jdk8}/jre/lib/rt.jar",
+            "${jdk8}/jre/lib/jce.jar",
+            "${jdk8}/jre/lib/jsse.jar"
+    )
 
     configuration config
     doLast {
